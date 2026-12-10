@@ -10,7 +10,7 @@
     message.textContent = text;
     message.style.color = error ? "var(--orange)" : "var(--teal)";
   }
-  function alias(book) { return `${book.trim().toLowerCase().replace(/[^a-z0-9а-яё_-]/gi, "")}@pgas.ilt.invalid`; }
+  function alias(book) { return `${book.trim().toLowerCase().replace(/[^a-z0-9а-яё_-]/gi, "")}@pgas-ilt.test`; }
   function cleanBook(book) { return book.trim().replace(/\s+/g, ""); }
   function switchTab(tab) {
     document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
