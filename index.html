@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b2b">
+  <title>ПГАС · Общество — ИЛТ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="#"><span class="brand-mark">П</span><span><b>ПГАС <i>·</i> ОБЩЕСТВО</b><small>ИНСТИТУТ ЛЕСНЫХ ТЕХНОЛОГИЙ</small></span></a>
+      <div class="top-note"><span class="pulse"></span> ПОРТФОЛИО СТУДЕНТА</div>
+    </header>
+
+    <section id="authView" class="auth-layout">
+      <div class="intro">
+        <div class="eyebrow">СТУДЕНЧЕСКАЯ АКТИВНОСТЬ · ИЛТ</div>
+        <h1>Твои дела.<br><span>Твои достижения.</span></h1>
+        <p>Единое пространство для учёта общественной деятельности, мероприятий и личных достижений студентов Института лесных технологий.</p>
+        <div class="intro-stats"><div><b>01</b><small>ЛИЧНОЕ ПОРТФОЛИО</small></div><div><b>02</b><small>ПОДСЧЁТ БАЛЛОВ</small></div><div><b>03</b><small>СТАТИСТИКА ИЛТ</small></div></div>
+      </div>
+      <div class="auth-card">
+        <div class="tabs"><button class="tab active" data-tab="login">Войти</button><button class="tab" data-tab="register">Регистрация</button></div>
+        <form id="loginForm" class="form">
+          <h2>С возвращением</h2><p class="muted">Войди в своё студенческое портфолио.</p>
+          <label>Номер зачётной книжки<input id="loginBook" autocomplete="username" required placeholder="Например, 123456"></label>
+          <label>Пароль<input id="loginPassword" type="password" autocomplete="current-password" required placeholder="Твой пароль"></label>
+          <button class="primary wide" type="submit">Войти в портал <span>→</span></button>
+        </form>
+        <form id="registerForm" class="form hidden">
+          <h2>Создать профиль</h2><p class="muted">Заполни данные для регистрации в портале ИЛТ.</p>
+          <label>Фамилия, имя, отчество<input id="regName" required maxlength="120" placeholder="Иванов Иван Иванович"></label>
+          <div class="grid-two"><label>Группа<input id="regGroup" required maxlength="30" placeholder="ЛД-21"></label><label>Курс<select id="regCourse" required><option value="">Выбери</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label></div>
+          <label>Номер зачётной книжки<input id="regBook" required autocomplete="username" placeholder="Номер зачётки"></label>
+          <label>Придумай пароль<input id="regPassword" type="password" required minlength="8" autocomplete="new-password" placeholder="Не используй номер зачётки"></label>
+          <button class="primary wide" type="submit">Зарегистрироваться <span>→</span></button>
+          <p class="hint">Номер зачётки используется как логин и не отображается в портфолио. Для безопасности придумай отдельный пароль.</p>
+        </form>
+        <div id="authMessage" class="message" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <section id="appView" class="hidden">
+      <div class="welcome-row"><div><div class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</div><h1>Привет, <span id="welcomeName">студент</span></h1><p class="muted" id="welcomeMeta"></p></div><button id="logoutBtn" class="ghost">Выйти ↗</button></div>
+      <div class="summary-grid">
+        <article class="summary-card total-card"><span>МОИ БАЛЛЫ</span><strong id="totalPoints">0</strong><small>Сумма добавленных достижений</small></article>
+        <article class="summary-card"><span>ДОСТИЖЕНИЯ</span><strong id="achievementCount">0</strong><small>Записей в портфолио</small></article>
+        <article class="summary-card"><span>СТАТУС ПРОФИЛЯ</span><strong class="status-text">Активен</strong><small>Данные доступны тебе постоянно</small></article>
+      </div>
+      <div class="content-grid">
+        <section class="panel">
+          <div class="panel-head"><div><div class="eyebrow">ПОРТФОЛИО</div><h2>Мои достижения</h2></div><span class="counter" id="recordCounter">0 записей</span></div>
+          <div id="achievementList" class="achievement-list"><div class="empty">Пока здесь пусто. Добавь своё первое достижение.</div></div>
+        </section>
+        <section class="panel add-panel">
+          <div class="eyebrow">НОВАЯ ЗАПИСЬ</div><h2>Добавить достижение</h2>
+          <form id="achievementForm" class="form compact">
+            <label>Направление<select id="achievementCategory" required><option value="">Выбери направление</option><option>Мероприятия</option><option>Систематическая деятельность</option><option>Медиа</option><option>Премии и конкурсы</option><option>Другие достижения</option></select></label>
+            <label>Название достижения<input id="achievementTitle" required maxlength="180" placeholder="Например, организация мероприятия"></label>
+            <label>Описание <span class="optional">(необязательно)</span><textarea id="achievementDescription" rows="3" maxlength="1000" placeholder="Кратко опиши свой вклад"></textarea></label>
+            <label>Баллы<input id="achievementPoints" type="number" required min="0" max="100000" step="0.5" placeholder="0"></label>
+            <button class="primary wide" type="submit">Добавить в портфолио <span>＋</span></button>
+          </form>
+          <p class="hint">Баллы вводятся самостоятельно для ориентировочной оценки. Записи не проходят модерацию и не являются официальным решением стипендиальной комиссии.</p>
+        </section>
+      </div>
+      <section id="adminPanel" class="panel admin-panel hidden">
+        <div class="panel-head"><div><div class="eyebrow">УПРАВЛЕНИЕ ИЛТ</div><h2>Панель администратора</h2></div><span class="admin-badge">ADMIN</span></div>
+        <div class="admin-stats"><div><small>СТУДЕНТОВ</small><b id="adminStudents">0</b></div><div><small>ДОСТИЖЕНИЙ</small><b id="adminAchievements">0</b></div><div><small>СУММА БАЛЛОВ</small><b id="adminPoints">0</b></div></div>
+        <div class="table-wrap"><table><thead><tr><th>Студент</th><th>Группа</th><th>Курс</th><th>Достижения</th><th>Баллы</th></tr></thead><tbody id="adminTable"><tr><td colspan="5">Загрузка…</td></tr></tbody></table></div>
+      </section>
+      <footer class="footer">ПГАС · ОБЩЕСТВО <span>Институт лесных технологий</span><span class="footer-disclaimer">Информационный сервис для самостоятельного учёта активности</span></footer>
+    </section>
+  </main>
+  <div id="changePasswordModal" class="modal hidden"><div class="modal-card"><div class="eyebrow">БЕЗОПАСНОСТЬ</div><h2>Обнови пароль</h2><p class="muted">При первом входе установи собственный пароль, отличный от номера зачётной книжки.</p><form id="changePasswordForm" class="form"><label>Новый пароль<input id="newPassword" type="password" minlength="8" required></label><button class="primary wide">Сохранить пароль</button></form></div></div>
+  <script src="config.js"></script><script src="app.js"></script>
+</body></html>
