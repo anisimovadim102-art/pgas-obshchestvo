@@ -6,7 +6,7 @@
     !cfg.SUPABASE_URL.includes("ВСТАВЬ") &&
     !cfg.SUPABASE_ANON_KEY.includes("ВСТАВЬ");
 
-  const $ = (id) => document.getElementById(id);
+  const $ = id => document.getElementById(id);
 
   const authView = $("authView");
   const appView = $("appView");
@@ -16,9 +16,118 @@
   let currentUser = null;
   let currentProfile = null;
 
-  // Данные административной панели
   let adminStudentsData = [];
   let adminAchievementsData = [];
+
+  // ==========================================
+  // ТАБЛИЦЫ НАЧИСЛЕНИЯ БАЛЛОВ
+  // ==========================================
+
+  const general = {
+    "Большое": {
+      "Руководитель": 35,
+      "Организатор": 25,
+      "Координатор": 20,
+      "Держатель процесса": 15,
+      "Волонтёр": 4
+    },
+    "Среднее": {
+      "Руководитель": 21,
+      "Организатор": 15,
+      "Держатель процесса": 9,
+      "Волонтёр": 3
+    },
+    "Малое": {
+      "Руководитель": 8,
+      "Организатор": 6,
+      "Держатель процесса": 4,
+      "Волонтёр": 2
+    },
+    "Медиапроект": {
+      "Руководитель": 15,
+      "Организатор": 10,
+      "Держатель процесса": 5,
+      "Волонтёр": 1
+    }
+  };
+
+  const systematic = {
+    "Международный, Россия": {
+      "Руководитель": null,
+      "Организатор": 35,
+      "Держатель процесса": 15,
+      "Волонтёр": 3
+    },
+    "Федеральный округ": {
+      "Руководитель": 50,
+      "Организатор": 25,
+      "Держатель процесса": 10,
+      "Волонтёр": 2
+    },
+    "Регион": {
+      "Руководитель": 25,
+      "Организатор": 15,
+      "Держатель процесса": 7,
+      "Волонтёр": 1
+    },
+    "Город (муниципальная организация)": {
+      "Руководитель": 15,
+      "Организатор": 10,
+      "Держатель процесса": 5,
+      "Волонтёр": 1
+    }
+  };
+
+  const pubBands = [
+    [3, 6, 2],
+    [7, 12, 4],
+    [13, 18, 6],
+    [19, 24, 8],
+    [25, 30, 10],
+    [31, 36, 12],
+    [37, 42, 14],
+    [43, 48, 16],
+    [49, 54, 18],
+    [55, Infinity, 20]
+  ];
+
+  const prodBands = [
+    [1, 3, 3],
+    [4, 5, 7],
+    [6, 7, 11],
+    [8, 9, 15],
+    [10, 11, 19],
+    [12, 13, 23],
+    [14, Infinity, 27]
+  ];
+
+  const awardPoints = {
+    all: {
+      "1 место": 12,
+      "2 место": 10,
+      "3 место": 8,
+      "Специальный приз": 6,
+      "Участник": 2
+    },
+    regional: {
+      "1 место": 8,
+      "2 место": 6,
+      "3 место": 4,
+      "Специальный приз": 2,
+      "Участник": 1
+    },
+    university: {
+      "Гран-при": 8,
+      "1 место": 6,
+      "2 место": 4,
+      "3 место": 2,
+      "Участник": 1
+    }
+  };
+
+  // ==========================================
+  // ОБЩИЕ ФУНКЦИИ
+  // ==========================================
 
   function showMessage(text, error = true) {
     message.textContent = text;
@@ -29,7 +138,6 @@
     return book.trim().replace(/\s+/g, "");
   }
 
-  // Преобразование номера зачётки в служебный логин
   async function alias(book) {
     const normalized = book.trim().toLowerCase();
     const bytes = new TextEncoder().encode(normalized);
@@ -41,6 +149,42 @@
 
     return `pgas-${hex}@example.com`;
   }
+
+  function esc(value) {
+    return String(value ?? "").replace(/[&<>"']/g, c => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[c]));
+  }
+
+  function plural(n, one, few, many) {
+    const n10 = n % 10;
+    const n100 = n % 100;
+
+    return n10 === 1 && n100 !== 11
+      ? one
+      : n10 >= 2 && n10 <= 4 &&
+        (n100 < 12 || n100 > 14)
+        ? few
+        : many;
+  }
+
+  function formatPoints(value) {
+    return Number(value || 0).toLocaleString("ru-RU", {
+      maximumFractionDigits: 2
+    });
+  }
+
+  function showScore(id, points) {
+    $(id).textContent = `${formatPoints(points)} баллов`;
+  }
+
+  // ==========================================
+  // ПЕРЕКЛЮЧЕНИЕ ФОРМ
+  // ==========================================
 
   function switchTab(tab) {
     document.querySelectorAll(".tab").forEach(b => {
@@ -57,7 +201,201 @@
     b.addEventListener("click", () => switchTab(b.dataset.tab));
   });
 
-  // ИНИЦИАЛИЗАЦИЯ
+  // Вкладки достижений
+
+  document.querySelectorAll("[data-score-tab]").forEach(button => {
+    button.addEventListener("click", () => {
+      const tab = button.dataset.scoreTab;
+
+      document.querySelectorAll("[data-score-tab]").forEach(b => {
+        b.classList.toggle("active", b === button);
+      });
+
+      document.querySelectorAll(".score-page").forEach(page => {
+        page.classList.toggle("active", page.id === `score-${tab}`);
+      });
+    });
+  });
+
+  // ==========================================
+  // РАСЧЁТ МЕРОПРИЯТИЙ
+  // ==========================================
+
+  function updateEventRoles() {
+    const level = $("eventLevel").value;
+
+    const table = general[level] || systematic[level];
+    const roleSelect = $("eventRole");
+
+    roleSelect.innerHTML = "";
+
+    Object.entries(table).forEach(([role, points]) => {
+      if (points === null) return;
+
+      const option = document.createElement("option");
+      option.value = role;
+      option.textContent = role;
+      roleSelect.appendChild(option);
+    });
+
+    updateEventPreview();
+  }
+
+  function calculateEvent() {
+    const level = $("eventLevel").value;
+    const role = $("eventRole").value;
+
+    const table = general[level] || systematic[level];
+    return Number(table?.[role] || 0);
+  }
+
+  function updateEventPreview() {
+    const level = $("eventLevel").value;
+    const points = calculateEvent();
+
+    showScore("eventPreview", points);
+
+    $("eventHint").textContent =
+      systematic[level]
+        ? "Систематическая деятельность: баллы зависят от уровня и роли."
+        : "Общественная деятельность: баллы зависят от масштаба мероприятия и роли.";
+  }
+
+  $("eventLevel").addEventListener("change", updateEventRoles);
+  $("eventRole").addEventListener("change", updateEventPreview);
+
+  updateEventRoles();
+
+  // ==========================================
+  // РАСЧЁТ СИСТЕМАТИЧЕСКИХ ДОЛЖНОСТЕЙ
+  // ==========================================
+
+  function calculateRole() {
+    const type = $("roleType").value;
+
+    if (type === "tutor") return 10;
+    if (type === "leader") return 10;
+    if (type === "chair") return 50;
+
+    if (type === "deputy") {
+      const count = Math.max(1, Number($("deputies").value) || 1);
+      return 30 / count;
+    }
+
+    return 0;
+  }
+
+  function updateRolePreview() {
+    const type = $("roleType").value;
+    const isDeputy = type === "deputy";
+
+    $("deputyWrap").classList.toggle("hidden", !isDeputy);
+
+    const points = calculateRole();
+
+    showScore("rolePreview", points);
+
+    $("deputyPreview").textContent = isDeputy
+      ? "30 баллов распределяются между всеми заместителями председателя."
+      : "Баллы начисляются за занимаемую должность.";
+  }
+
+  $("roleType").addEventListener("change", updateRolePreview);
+  $("deputies").addEventListener("input", updateRolePreview);
+
+  updateRolePreview();
+
+  // ==========================================
+  // РАСЧЁТ МЕДИА
+  // ==========================================
+
+  function getBandPoints(count, bands) {
+    const band = bands.find(([min, max]) =>
+      count >= min && count <= max
+    );
+
+    return band ? band[2] : 0;
+  }
+
+  function calculateMedia() {
+    const type = $("mediaType").value;
+    const count = Math.max(0, Number($("mediaCount").value) || 0);
+
+    let points = 0;
+
+    if (type === "social") {
+      points = getBandPoints(count, pubBands);
+    } else {
+      points = getBandPoints(count, prodBands);
+
+      points += Number($("mediaAward").value || 0);
+    }
+
+    return points;
+  }
+
+  function updateMediaPreview() {
+    const type = $("mediaType").value;
+    const count = Math.max(0, Number($("mediaCount").value) || 0);
+
+    $("mediaAwardWrap").classList.toggle(
+      "hidden",
+      type !== "production"
+    );
+
+    showScore("mediaPreview", calculateMedia());
+
+    $("mediaHint").textContent = type === "social"
+      ? "Учитывается количество публикаций в аккаунтах."
+      : "Учитывается количество созданных программ и материалов.";
+  }
+
+  $("mediaType").addEventListener("change", updateMediaPreview);
+  $("mediaCount").addEventListener("input", updateMediaPreview);
+  $("mediaAward").addEventListener("change", updateMediaPreview);
+
+  updateMediaPreview();
+
+  // ==========================================
+  // РАСЧЁТ ПРЕМИЙ
+  // ==========================================
+
+  function updateAwardResults() {
+    const level = $("awardLevel").value;
+    const results = awardPoints[level];
+
+    $("awardResult").innerHTML = "";
+
+    Object.keys(results).forEach(result => {
+      const option = document.createElement("option");
+      option.value = result;
+      option.textContent = result;
+      $("awardResult").appendChild(option);
+    });
+
+    updateAwardPreview();
+  }
+
+  function calculateAward() {
+    const level = $("awardLevel").value;
+    const result = $("awardResult").value;
+
+    return Number(awardPoints[level]?.[result] || 0);
+  }
+
+  function updateAwardPreview() {
+    showScore("awardPreview", calculateAward());
+  }
+
+  $("awardLevel").addEventListener("change", updateAwardResults);
+  $("awardResult").addEventListener("change", updateAwardPreview);
+
+  updateAwardResults();
+
+  // ==========================================
+  // ИНИЦИАЛИЗАЦИЯ SUPABASE
+  // ==========================================
+
   async function init() {
     if (!configured || !window.supabase) {
       showMessage("Не удалось подключить Supabase. Проверь config.js.");
@@ -81,7 +419,10 @@
     }
   }
 
+  // ==========================================
   // РЕГИСТРАЦИЯ
+  // ==========================================
+
   $("registerForm").addEventListener("submit", async e => {
     e.preventDefault();
 
@@ -154,7 +495,10 @@
     }
   });
 
+  // ==========================================
   // ВХОД
+  // ==========================================
+
   $("loginForm").addEventListener("submit", async e => {
     e.preventDefault();
 
@@ -194,7 +538,10 @@
     }
   });
 
+  // ==========================================
   // ВХОД В ЛИЧНЫЙ КАБИНЕТ
+  // ==========================================
+
   async function enterPortal(user) {
     currentUser = user;
 
@@ -239,7 +586,10 @@
     }
   }
 
-  // ЗАГРУЗКА СОБСТВЕННЫХ ДОСТИЖЕНИЙ
+  // ==========================================
+  // ЗАГРУЗКА ДОСТИЖЕНИЙ
+  // ==========================================
+
   async function loadAchievements() {
     const { data, error } = await client
       .from("achievements")
@@ -259,9 +609,7 @@
       0
     );
 
-    $("totalPoints").textContent =
-      total.toLocaleString("ru-RU");
-
+    $("totalPoints").textContent = formatPoints(total);
     $("achievementCount").textContent = items.length;
 
     $("recordCounter").textContent =
@@ -286,7 +634,7 @@
           </button>
         </div>
         <div class="points">
-          +${Number(a.points).toLocaleString("ru-RU")} б.
+          +${formatPoints(a.points)} б.
         </div>
       </article>
     `).join("");
@@ -304,33 +652,42 @@
           alert("Не удалось удалить запись.");
         } else {
           await loadAchievements();
+
+          if (currentProfile?.role === "admin") {
+            await loadAdmin();
+          }
         }
       });
     });
   }
 
-  // ДОБАВЛЕНИЕ ДОСТИЖЕНИЯ
-  $("achievementForm").addEventListener("submit", async e => {
-    e.preventDefault();
+  // ==========================================
+  // СОХРАНЕНИЕ ДОСТИЖЕНИЯ
+  // ==========================================
 
-    if (!client || !currentUser) return;
+  async function saveAchievement(category, title, description, points, form) {
+    if (!client || !currentUser) {
+      alert("Сначала войди в личный кабинет.");
+      return;
+    }
+
+    if (!title.trim()) {
+      alert("Укажи название достижения.");
+      return;
+    }
+
+    if (!Number.isFinite(points) || points <= 0) {
+      alert("По выбранным параметрам баллы не начисляются.");
+      return;
+    }
 
     const payload = {
       user_id: currentUser.id,
-      category: $("achievementCategory").value,
-      title: $("achievementTitle").value.trim(),
-      description: $("achievementDescription").value.trim(),
-      points: Number($("achievementPoints").value)
+      category,
+      title: title.trim(),
+      description: description.trim(),
+      points
     };
-
-    if (
-      !payload.category ||
-      !payload.title ||
-      !Number.isFinite(payload.points) ||
-      payload.points < 0
-    ) {
-      return;
-    }
 
     const { error } = await client
       .from("achievements")
@@ -342,11 +699,152 @@
       return;
     }
 
-    e.target.reset();
+    form.reset();
+
+    updateEventRoles();
+    updateRolePreview();
+    updateMediaPreview();
+    updateAwardResults();
+
     await loadAchievements();
+
+    if (currentProfile?.role === "admin") {
+      await loadAdmin();
+    }
+
+    alert(`Достижение добавлено! Начислено ${formatPoints(points)} баллов.`);
+  }
+
+  // ==========================================
+  // ФОРМА МЕРОПРИЯТИЙ
+  // ==========================================
+
+  $("eventForm").addEventListener("submit", async e => {
+    e.preventDefault();
+
+    const level = $("eventLevel").value;
+    const role = $("eventRole").value;
+    const points = calculateEvent();
+    const title = $("eventName").value.trim();
+
+    const category = systematic[level]
+      ? "Систематическая деятельность"
+      : "Мероприятия";
+
+    const description =
+      `Уровень: ${level}. Роль: ${role}.`;
+
+    await saveAchievement(
+      category,
+      title,
+      description,
+      points,
+      e.target
+    );
   });
 
-  // ЗАГРУЗКА АДМИНИСТРАТИВНОЙ ПАНЕЛИ
+  // ==========================================
+  // ФОРМА ДОЛЖНОСТЕЙ
+  // ==========================================
+
+  $("roleForm").addEventListener("submit", async e => {
+    e.preventDefault();
+
+    const type = $("roleType").value;
+    const name = $("roleName").value.trim();
+    const points = calculateRole();
+
+    const titles = {
+      tutor: "Тьютор / наставник первокурсников",
+      leader: "Староста группы / общежития",
+      chair: "Председатель студенческого объединения / студсовета",
+      deputy: "Заместитель председателя студенческого объединения / студсовета"
+    };
+
+    const description = type === "deputy"
+      ? `Организация: ${name}. Количество заместителей: ${$("deputies").value}.`
+      : `Организация: ${name}.`;
+
+    await saveAchievement(
+      "Систематическая деятельность · Должности",
+      titles[type],
+      description,
+      points,
+      e.target
+    );
+  });
+
+  // ==========================================
+  // ФОРМА МЕДИА
+  // ==========================================
+
+  $("mediaForm").addEventListener("submit", async e => {
+    e.preventDefault();
+
+    const type = $("mediaType").value;
+    const name = $("mediaName").value.trim();
+    const count = Number($("mediaCount").value);
+    const points = calculateMedia();
+
+    if (!Number.isInteger(count) || count < 0) {
+      alert("Укажи корректное количество материалов.");
+      return;
+    }
+
+    const title = type === "social"
+      ? `Ведение аккаунтов: ${name}`
+      : `Создание медиапродукции: ${name}`;
+
+    let description =
+      `Количество публикаций / материалов: ${count}.`;
+
+    if (type === "production" && Number($("mediaAward").value) > 0) {
+      description += " Дополнительно: всероссийский конкурс, 1 место (+12 баллов).";
+    }
+
+    await saveAchievement(
+      "Медиа",
+      title,
+      description,
+      points,
+      e.target
+    );
+  });
+
+  // ==========================================
+  // ФОРМА ПРЕМИЙ
+  // ==========================================
+
+  $("awardForm").addEventListener("submit", async e => {
+    e.preventDefault();
+
+    const level = $("awardLevel").value;
+    const result = $("awardResult").value;
+    const title = $("awardName").value.trim();
+    const points = calculateAward();
+
+    const levelNames = {
+      all: "Всероссийский",
+      regional: "Региональный",
+      university: "Вузовский"
+    };
+
+    const description =
+      `Уровень: ${levelNames[level]}. Результат: ${result}.`;
+
+    await saveAchievement(
+      "Премии и конкурсы",
+      title,
+      description,
+      points,
+      e.target
+    );
+  });
+
+  // ==========================================
+  // АДМИНИСТРАТИВНАЯ ПАНЕЛЬ
+  // ==========================================
+
   async function loadAdmin() {
     if (currentProfile?.role !== "admin") return;
 
@@ -379,40 +877,21 @@
     adminStudentsData = profiles || [];
     adminAchievementsData = achievements || [];
 
-    const sums = {};
-
-    adminAchievementsData.forEach(a => {
-      sums[a.user_id] ||= {
-        count: 0,
-        points: 0
-      };
-
-      sums[a.user_id].count++;
-      sums[a.user_id].points += Number(a.points || 0);
-    });
-
-    $("adminStudents").textContent =
-      adminStudentsData.length;
-
-    $("adminAchievements").textContent =
-      adminAchievementsData.length;
+    $("adminStudents").textContent = adminStudentsData.length;
+    $("adminAchievements").textContent = adminAchievementsData.length;
 
     const totalPoints = adminAchievementsData.reduce(
       (sum, a) => sum + Number(a.points || 0),
       0
     );
 
-    $("adminPoints").textContent =
-      totalPoints.toLocaleString("ru-RU");
+    $("adminPoints").textContent = formatPoints(totalPoints);
 
     renderAdminTable();
   }
 
-  // ОТОБРАЖЕНИЕ ТАБЛИЦЫ СТУДЕНТОВ
   function renderAdminTable() {
-    const search = $("adminSearch").value
-      .trim()
-      .toLowerCase();
+    const search = $("adminSearch").value.trim().toLowerCase();
 
     const filtered = adminStudentsData.filter(p => {
       const name = (p.full_name || "").toLowerCase();
@@ -454,7 +933,7 @@
           <td>${esc(p.group_name)}</td>
           <td>${p.course || "—"}</td>
           <td>${s.count}</td>
-          <td>${s.points.toLocaleString("ru-RU")}</td>
+          <td>${formatPoints(s.points)}</td>
           <td>
             <button
               class="admin-table-button"
@@ -475,7 +954,6 @@
     });
   }
 
-  // ПРОСМОТР КАРТОЧКИ СТУДЕНТА
   function openStudentDetails(studentId) {
     if (currentProfile?.role !== "admin") return;
 
@@ -498,9 +976,7 @@
       `${student.group_name} · ${student.course} курс`;
 
     $("adminDetailCount").textContent = items.length;
-
-    $("adminDetailPoints").textContent =
-      total.toLocaleString("ru-RU");
+    $("adminDetailPoints").textContent = formatPoints(total);
 
     const list = $("adminDetailList");
 
@@ -516,7 +992,7 @@
             <p>${esc(a.description || "Без описания")}</p>
           </div>
           <div class="points">
-            +${Number(a.points).toLocaleString("ru-RU")} б.
+            +${formatPoints(a.points)} б.
           </div>
         </article>
       `).join("");
@@ -530,12 +1006,8 @@
     });
   }
 
-  // ПОИСК СТУДЕНТОВ
-  $("adminSearch").addEventListener("input", () => {
-    renderAdminTable();
-  });
+  $("adminSearch").addEventListener("input", renderAdminTable);
 
-  // ОБНОВЛЕНИЕ ДАННЫХ
   $("adminRefresh").addEventListener("click", async () => {
     $("adminRefresh").disabled = true;
     $("adminRefresh").textContent = "Обновляем…";
@@ -546,12 +1018,14 @@
     $("adminRefresh").textContent = "↻ Обновить данные";
   });
 
-  // ЗАКРЫТИЕ КАРТОЧКИ СТУДЕНТА
   $("adminCloseDetails").addEventListener("click", () => {
     $("adminStudentDetails").classList.add("hidden");
   });
 
+  // ==========================================
   // ВЫХОД
+  // ==========================================
+
   $("logoutBtn").addEventListener("click", async () => {
     await client.auth.signOut();
 
@@ -565,7 +1039,10 @@
     authView.classList.remove("hidden");
   });
 
+  // ==========================================
   // СМЕНА ПАРОЛЯ
+  // ==========================================
+
   $("changePasswordForm").addEventListener("submit", async e => {
     e.preventDefault();
 
@@ -591,29 +1068,7 @@
     alert("Пароль обновлён.");
   });
 
-  // ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
-  function esc(value) {
-    return String(value ?? "").replace(/[&<>"']/g, c => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;"
-    }[c]));
-  }
-
-  function plural(n, one, few, many) {
-    const n10 = n % 10;
-    const n100 = n % 100;
-
-    return n10 === 1 && n100 !== 11
-      ? one
-      : n10 >= 2 && n10 <= 4 &&
-        (n100 < 12 || n100 > 14)
-        ? few
-        : many;
-  }
-
+  // ЗАПУСК
   init();
 
 })();
