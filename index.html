@@ -1,3 +1,4 @@
+```html
 <!doctype html>
 <html lang="ru">
 <head>
@@ -15,53 +16,119 @@
 
   <style>
     .score-tabs {
-      display:flex;
-      flex-wrap:wrap;
-      gap:7px;
-      margin:18px 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin: 18px 0;
     }
+
     .score-tab {
-      padding:10px 13px;
-      border:1px solid var(--line);
-      border-radius:10px;
-      background:var(--panel2);
-      color:var(--text);
-      cursor:pointer;
-      font:inherit;
-      font-size:12px;
-      font-weight:700;
+      padding: 10px 13px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--panel2);
+      color: var(--text);
+      cursor: pointer;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
     }
+
     .score-tab.active {
-      background:var(--teal);
-      color:#071b25;
-      border-color:var(--teal);
+      background: var(--teal);
+      color: #071b25;
+      border-color: var(--teal);
     }
-    .score-page { display:none; }
-    .score-page.active { display:block; }
+
+    .score-page {
+      display: none;
+    }
+
+    .score-page.active {
+      display: block;
+    }
+
     .score-preview {
-      margin-top:14px;
-      padding:14px;
-      border:1px solid var(--line);
-      border-radius:12px;
-      background:var(--panel2);
+      margin-top: 14px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--panel2);
     }
+
     .score-preview small {
-      display:block;
-      color:var(--muted);
-      margin-bottom:5px;
+      display: block;
+      color: var(--muted);
+      margin-bottom: 5px;
     }
+
     .score-preview strong {
-      color:var(--teal);
-      font-size:24px;
+      color: var(--teal);
+      font-size: 24px;
     }
+
     .score-preview p {
-      color:var(--muted);
-      font-size:12px;
-      margin:5px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      margin: 5px 0 0;
     }
+
     .score-add {
-      margin-top:15px;
-      width:100%;
+      margin-top: 15px;
+      width: 100%;
+    }
+
+    /* КНОПКИ УПРАВЛЕНИЯ АККАУНТОМ */
+
+    .account-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .delete-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 13px;
+      border: 1px solid rgba(255, 100, 100, .35);
+      border-radius: 9px;
+      background: rgba(255, 80, 80, .08);
+      color: #ff8585;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: .2s ease;
+    }
+
+    .delete-btn:hover {
+      background: rgba(255, 80, 80, .17);
+      border-color: rgba(255, 100, 100, .65);
+    }
+
+    .delete-btn:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    .admin-table-button {
+      margin: 3px;
+    }
+
+    .account-delete-button {
+      white-space: nowrap;
+    }
+
+    @media (max-width: 600px) {
+      .account-actions {
+        width: 100%;
+      }
+
+      .account-actions button {
+        flex: 1;
+      }
     }
   </style>
 </head>
@@ -199,7 +266,21 @@
           <p class="muted" id="welcomeMeta"></p>
         </div>
 
-        <button id="logoutBtn" class="ghost">Выйти ↗</button>
+        <div class="account-actions">
+
+          <button
+            id="deleteAccountBtn"
+            class="delete-btn account-delete-button"
+            type="button"
+          >
+            Удалить аккаунт
+          </button>
+
+          <button id="logoutBtn" class="ghost" type="button">
+            Выйти ↗
+          </button>
+
+        </div>
       </div>
 
       <div class="summary-grid">
@@ -434,8 +515,12 @@
           </p>
 
           <!-- СОВМЕСТИМОСТЬ СО СТАРОЙ ВЕРСИЕЙ APP.JS -->
+
           <form id="achievementForm" class="hidden">
-            <select id="achievementCategory"><option>Мероприятия</option></select>
+            <select id="achievementCategory">
+              <option>Мероприятия</option>
+            </select>
+
             <input id="achievementTitle">
             <textarea id="achievementDescription"></textarea>
             <input id="achievementPoints" type="number" value="0">
@@ -587,7 +672,7 @@
           <input id="newPassword" type="password" minlength="8" required>
         </label>
 
-        <button class="primary wide">
+        <button class="primary wide" type="submit">
           Сохранить пароль
         </button>
       </form>
@@ -600,3 +685,4 @@
 
 </body>
 </html>
+```
