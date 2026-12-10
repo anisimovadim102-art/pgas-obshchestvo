@@ -1,3 +1,4 @@
+```javascript
 (() => {
   const cfg = window.PGAS_CONFIG || {};
 
@@ -637,8 +638,6 @@
       </article>
     `).join("");
 
-    // УДАЛЕНИЕ СОБСТВЕННЫХ ДОСТИЖЕНИЙ СТУДЕНТОМ
-
     list.querySelectorAll("[data-delete]").forEach(btn => {
       btn.addEventListener("click", async () => {
         if (!confirm("Удалить это достижение?")) return;
@@ -948,6 +947,14 @@
             >
               Открыть
             </button>
+
+            <button
+              class="delete-btn"
+              type="button"
+              data-admin-delete-user="${esc(p.id)}"
+            >
+              Удалить аккаунт
+            </button>
           </td>
         </tr>
       `;
@@ -956,6 +963,63 @@
     $("adminTable").querySelectorAll("[data-student]").forEach(btn => {
       btn.addEventListener("click", () => {
         openStudentDetails(btn.dataset.student);
+      });
+    });
+
+    // УДАЛЕНИЕ АККАУНТА АДМИНИСТРАТОРОМ
+
+    $("adminTable").querySelectorAll("[data-admin-delete-user]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const userId = btn.dataset.adminDeleteUser;
+        const student = adminStudentsData.find(p => p.id === userId);
+
+        if (!student) return;
+
+        if (userId === currentUser.id) {
+          alert("Для удаления собственного аккаунта используй кнопку в личном кабинете.");
+          return;
+        }
+
+        const confirmed = confirm(
+          `Удалить аккаунт студента ${student.full_name}?\n\n` +
+          "Все его достижения и данные профиля также будут удалены."
+        );
+
+        if (!confirmed) return;
+
+        btn.disabled = true;
+        btn.textContent = "Удаляем…";
+
+        try {
+          const { data, error } = await client.functions.invoke(
+            "pgas-delete-user",
+            {
+              body: {
+                userId
+              }
+            }
+          );
+
+          if (error || data?.error || !data?.success) {
+            console.error(error || data?.error);
+            alert(data?.error || "Не удалось удалить аккаунт.");
+            btn.disabled = false;
+            btn.textContent = "Удалить аккаунт";
+            return;
+          }
+
+          $("adminStudentDetails").classList.add("hidden");
+
+          alert("Аккаунт студента успешно удалён.");
+
+          await loadAdmin();
+
+        } catch (error) {
+          console.error(error);
+          alert("Ошибка соединения с сервером.");
+          btn.disabled = false;
+          btn.textContent = "Удалить аккаунт";
+        }
       });
     });
   }
@@ -1016,8 +1080,6 @@
         </article>
       `).join("");
 
-      // УДАЛЕНИЕ ДОСТИЖЕНИЙ ЛЮБОГО СТУДЕНТА АДМИНИСТРАТОРОМ
-
       list.querySelectorAll("[data-admin-delete]").forEach(btn => {
         btn.addEventListener("click", async () => {
           if (!confirm("Удалить это достижение студента?")) return;
@@ -1041,8 +1103,6 @@
           }
 
           await loadAdmin();
-
-          // Обновляем карточку студента после удаления
           openStudentDetails(studentId);
         });
       });
@@ -1071,6 +1131,77 @@
   $("adminCloseDetails").addEventListener("click", () => {
     $("adminStudentDetails").classList.add("hidden");
   });
+
+  // ==========================================
+  // УДАЛЕНИЕ СОБСТВЕННОГО АККАУНТА
+  // ==========================================
+
+  const deleteAccountBtn = $("deleteAccountBtn");
+
+  if (deleteAccountBtn) {
+    deleteAccountBtn.addEventListener("click", async () => {
+      if (!currentUser) return;
+
+      const confirmed = confirm(
+        "Ты действительно хочешь удалить свой аккаунт?\n\n" +
+        "Все твои достижения и данные профиля будут удалены без возможности восстановления."
+      );
+
+      if (!confirmed) return;
+
+      const secondConfirm = confirm(
+        "Последнее подтверждение: удалить аккаунт окончательно?"
+      );
+
+      if (!secondConfirm) return;
+
+      deleteAccountBtn.disabled = true;
+      deleteAccountBtn.textContent = "Удаляем аккаунт…";
+
+      try {
+        const { data, error } = await client.functions.invoke(
+          "pgas-delete-user",
+          {
+            body: {}
+          }
+        );
+
+        if (error || data?.error || !data?.success) {
+          console.error(error || data?.error);
+
+          alert(data?.error || "Не удалось удалить аккаунт.");
+
+          deleteAccountBtn.disabled = false;
+          deleteAccountBtn.textContent = "Удалить аккаунт";
+          return;
+        }
+
+        await client.auth.signOut();
+
+        currentUser = null;
+        currentProfile = null;
+
+        adminStudentsData = [];
+        adminAchievementsData = [];
+
+        appView.classList.add("hidden");
+        authView.classList.remove("hidden");
+
+        deleteAccountBtn.disabled = false;
+        deleteAccountBtn.textContent = "Удалить аккаунт";
+
+        alert("Аккаунт успешно удалён.");
+
+      } catch (error) {
+        console.error(error);
+
+        alert("Ошибка соединения с сервером.");
+
+        deleteAccountBtn.disabled = false;
+        deleteAccountBtn.textContent = "Удалить аккаунт";
+      }
+    });
+  }
 
   // ==========================================
   // ВЫХОД
@@ -1122,3 +1253,4 @@
   init();
 
 })();
+```
