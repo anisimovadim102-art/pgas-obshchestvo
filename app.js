@@ -327,7 +327,6 @@
       points = getBandPoints(count, pubBands);
     } else {
       points = getBandPoints(count, prodBands);
-
       points += Number($("mediaAward").value || 0);
     }
 
@@ -336,7 +335,6 @@
 
   function updateMediaPreview() {
     const type = $("mediaType").value;
-    const count = Math.max(0, Number($("mediaCount").value) || 0);
 
     $("mediaAwardWrap").classList.toggle(
       "hidden",
@@ -640,7 +638,7 @@
     `).join("");
 
     // ==========================================
-    // УДАЛЕНИЕ СОБСТВЕННЫХ ДОСТИЖЕНИЙ СТУДЕНТОМ
+    // УДАЛЕНИЕ СОБСТВЕННЫХ ДОСТИЖЕНИЙ
     // ==========================================
 
     list.querySelectorAll("[data-delete]").forEach(btn => {
@@ -659,6 +657,7 @@
         if (error) {
           console.error(error);
           alert("Не удалось удалить запись.");
+
           btn.disabled = false;
           btn.textContent = "Удалить запись";
           return;
@@ -1020,7 +1019,9 @@
         </article>
       `).join("");
 
-      // УДАЛЕНИЕ ДОСТИЖЕНИЙ ЛЮБОГО СТУДЕНТА АДМИНИСТРАТОРОМ
+      // ==========================================
+      // УДАЛЕНИЕ ДОСТИЖЕНИЙ АДМИНИСТРАТОРОМ
+      // ==========================================
 
       list.querySelectorAll("[data-admin-delete]").forEach(btn => {
         btn.addEventListener("click", async () => {
