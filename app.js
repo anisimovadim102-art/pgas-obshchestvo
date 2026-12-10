@@ -1,3 +1,4 @@
+```javascript
 (() => {
   const cfg = window.PGAS_CONFIG || {};
 
@@ -327,7 +328,6 @@
       points = getBandPoints(count, pubBands);
     } else {
       points = getBandPoints(count, prodBands);
-
       points += Number($("mediaAward").value || 0);
     }
 
@@ -336,7 +336,6 @@
 
   function updateMediaPreview() {
     const type = $("mediaType").value;
-    const count = Math.max(0, Number($("mediaCount").value) || 0);
 
     $("mediaAwardWrap").classList.toggle(
       "hidden",
@@ -639,9 +638,7 @@
       </article>
     `).join("");
 
-    // ==========================================
     // УДАЛЕНИЕ СОБСТВЕННЫХ ДОСТИЖЕНИЙ СТУДЕНТОМ
-    // ==========================================
 
     list.querySelectorAll("[data-delete]").forEach(btn => {
       btn.addEventListener("click", async () => {
@@ -852,6 +849,62 @@
   });
 
   // ==========================================
+  // УДАЛЕНИЕ АККАУНТА АДМИНИСТРАТОРОМ
+  // ==========================================
+
+  async function deleteStudentAccount(studentId, studentName) {
+    if (currentProfile?.role !== "admin") {
+      alert("Недостаточно прав.");
+      return;
+    }
+
+    if (studentId === currentUser.id) {
+      alert("Нельзя удалить собственный аккаунт через эту кнопку.");
+      return;
+    }
+
+    const confirmed = confirm(
+      `Удалить аккаунт студента ${studentName}?\n\n` +
+      "Все его достижения также будут удалены. Это действие нельзя отменить."
+    );
+
+    if (!confirmed) return;
+
+    try {
+      const { data, error } = await client.functions.invoke(
+        "pgas-delete-user",
+        {
+          body: {
+            userId: studentId
+          }
+        }
+      );
+
+      if (error || data?.error || !data?.success) {
+        console.error(error || data?.error);
+
+        alert(
+          data?.error ||
+          error?.message ||
+          "Не удалось удалить аккаунт."
+        );
+
+        return;
+      }
+
+      $("adminStudentDetails").classList.add("hidden");
+
+      alert("Аккаунт успешно удалён.");
+
+      await loadAdmin();
+
+    } catch (error) {
+      console.error(error);
+      alert("Ошибка соединения с сервером.");
+    }
+  }
+
+  // ==========================================
   // АДМИНИСТРАТИВНАЯ ПАНЕЛЬ
   // ==========================================
 
@@ -900,6 +953,10 @@
     renderAdminTable();
   }
 
+  // ==========================================
+  // ТАБЛИЦА СТУДЕНТОВ
+  // ==========================================
+
   function renderAdminTable() {
     const search = $("adminSearch").value.trim().toLowerCase();
 
@@ -937,6 +994,19 @@
         points: 0
       };
 
+      const deleteButton = p.id !== currentUser.id
+        ? `
+          <button
+            class="delete-btn"
+            type="button"
+            data-delete-student="${esc(p.id)}"
+            data-student-name="${esc(p.full_name)}"
+          >
+            Удалить аккаунт
+          </button>
+        `
+        : "";
+
       return `
         <tr>
           <td>${esc(p.full_name)}</td>
@@ -952,6 +1022,8 @@
             >
               Открыть
             </button>
+
+            ${deleteButton}
           </td>
         </tr>
       `;
@@ -960,6 +1032,23 @@
     $("adminTable").querySelectorAll("[data-student]").forEach(btn => {
       btn.addEventListener("click", () => {
         openStudentDetails(btn.dataset.student);
+      });
+    });
+
+    $("adminTable").querySelectorAll("[data-delete-student]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        btn.disabled = true;
+        btn.textContent = "Удаляем…";
+
+        await deleteStudentAccount(
+          btn.dataset.deleteStudent,
+          btn.dataset.studentName
+        );
+
+        if (btn.isConnected) {
+          btn.disabled = false;
+          btn.textContent = "Удалить аккаунт";
+        }
       });
     });
   }
@@ -1046,7 +1135,6 @@
 
           await loadAdmin();
 
-          // Обновляем карточку студента после удаления
           openStudentDetails(studentId);
         });
       });
@@ -1129,3 +1217,4 @@
   init();
 
 })();
+```
