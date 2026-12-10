@@ -327,7 +327,6 @@
       points = getBandPoints(count, pubBands);
     } else {
       points = getBandPoints(count, prodBands);
-
       points += Number($("mediaAward").value || 0);
     }
 
@@ -336,7 +335,6 @@
 
   function updateMediaPreview() {
     const type = $("mediaType").value;
-    const count = Math.max(0, Number($("mediaCount").value) || 0);
 
     $("mediaAwardWrap").classList.toggle(
       "hidden",
@@ -587,7 +585,7 @@
   }
 
   // ==========================================
-  // ЗАГРУЗКА ДОСТИЖЕНИЙ
+  // ЗАГРУЗКА ДОСТИЖЕНИЙ СТУДЕНТА
   // ==========================================
 
   async function loadAchievements() {
@@ -639,23 +637,33 @@
       </article>
     `).join("");
 
+    // УДАЛЕНИЕ СОБСТВЕННЫХ ДОСТИЖЕНИЙ СТУДЕНТОМ
+
     list.querySelectorAll("[data-delete]").forEach(btn => {
       btn.addEventListener("click", async () => {
         if (!confirm("Удалить это достижение?")) return;
 
+        btn.disabled = true;
+        btn.textContent = "Удаляем…";
+
         const { error } = await client
           .from("achievements")
           .delete()
-          .eq("id", btn.dataset.delete);
+          .eq("id", btn.dataset.delete)
+          .eq("user_id", currentUser.id);
 
         if (error) {
+          console.error(error);
           alert("Не удалось удалить запись.");
-        } else {
-          await loadAchievements();
+          btn.disabled = false;
+          btn.textContent = "Удалить запись";
+          return;
+        }
 
-          if (currentProfile?.role === "admin") {
-            await loadAdmin();
-          }
+        await loadAchievements();
+
+        if (currentProfile?.role === "admin") {
+          await loadAdmin();
         }
       });
     });
@@ -711,7 +719,6 @@
     if (currentProfile?.role === "admin") {
       await loadAdmin();
     }
-
   }
 
   // ==========================================
@@ -953,6 +960,10 @@
     });
   }
 
+  // ==========================================
+  // КАРТОЧКА СТУДЕНТА
+  // ==========================================
+
   function openStudentDetails(studentId) {
     if (currentProfile?.role !== "admin") return;
 
@@ -989,12 +1000,52 @@
             <div class="category">${esc(a.category)}</div>
             <h3>${esc(a.title)}</h3>
             <p>${esc(a.description || "Без описания")}</p>
+
+            <button
+              class="delete-btn"
+              data-admin-delete="${esc(a.id)}"
+              type="button"
+            >
+              Удалить запись
+            </button>
           </div>
+
           <div class="points">
             +${formatPoints(a.points)} б.
           </div>
         </article>
       `).join("");
+
+      // УДАЛЕНИЕ ДОСТИЖЕНИЙ ЛЮБОГО СТУДЕНТА АДМИНИСТРАТОРОМ
+
+      list.querySelectorAll("[data-admin-delete]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          if (!confirm("Удалить это достижение студента?")) return;
+
+          btn.disabled = true;
+          btn.textContent = "Удаляем…";
+
+          const { error } = await client
+            .from("achievements")
+            .delete()
+            .eq("id", btn.dataset.adminDelete)
+            .eq("user_id", studentId);
+
+          if (error) {
+            console.error(error);
+            alert("Не удалось удалить запись.");
+
+            btn.disabled = false;
+            btn.textContent = "Удалить запись";
+            return;
+          }
+
+          await loadAdmin();
+
+          // Обновляем карточку студента после удаления
+          openStudentDetails(studentId);
+        });
+      });
     }
 
     $("adminStudentDetails").classList.remove("hidden");
