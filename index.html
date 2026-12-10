@@ -12,6 +12,58 @@
 
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    .score-tabs {
+      display:flex;
+      flex-wrap:wrap;
+      gap:7px;
+      margin:18px 0;
+    }
+    .score-tab {
+      padding:10px 13px;
+      border:1px solid var(--line);
+      border-radius:10px;
+      background:var(--panel2);
+      color:var(--text);
+      cursor:pointer;
+      font:inherit;
+      font-size:12px;
+      font-weight:700;
+    }
+    .score-tab.active {
+      background:var(--teal);
+      color:#071b25;
+      border-color:var(--teal);
+    }
+    .score-page { display:none; }
+    .score-page.active { display:block; }
+    .score-preview {
+      margin-top:14px;
+      padding:14px;
+      border:1px solid var(--line);
+      border-radius:12px;
+      background:var(--panel2);
+    }
+    .score-preview small {
+      display:block;
+      color:var(--muted);
+      margin-bottom:5px;
+    }
+    .score-preview strong {
+      color:var(--teal);
+      font-size:24px;
+    }
+    .score-preview p {
+      color:var(--muted);
+      font-size:12px;
+      margin:5px 0 0;
+    }
+    .score-add {
+      margin-top:15px;
+      width:100%;
+    }
+  </style>
 </head>
 
 <body>
@@ -174,6 +226,8 @@
 
       <div class="content-grid">
 
+        <!-- СПИСОК ДОСТИЖЕНИЙ -->
+
         <section class="panel">
           <div class="panel-head">
             <div>
@@ -191,49 +245,202 @@
           </div>
         </section>
 
+        <!-- ДОБАВЛЕНИЕ ДОСТИЖЕНИЙ -->
+
         <section class="panel add-panel">
+
           <div class="eyebrow">НОВАЯ ЗАПИСЬ</div>
           <h2>Добавить достижение</h2>
 
-          <form id="achievementForm" class="form compact">
+          <div class="score-tabs">
+            <button type="button" class="score-tab active" data-score-tab="events">Мероприятия</button>
+            <button type="button" class="score-tab" data-score-tab="roles">Должности</button>
+            <button type="button" class="score-tab" data-score-tab="media">Медиа</button>
+            <button type="button" class="score-tab" data-score-tab="awards">Премии</button>
+          </div>
 
-            <label>
-              Направление
-              <select id="achievementCategory" required>
-                <option value="">Выбери направление</option>
-                <option>Мероприятия</option>
-                <option>Систематическая деятельность</option>
-                <option>Медиа</option>
-                <option>Премии и конкурсы</option>
-                <option>Другие достижения</option>
-              </select>
-            </label>
+          <!-- МЕРОПРИЯТИЯ -->
 
-            <label>
-              Название достижения
-              <input id="achievementTitle" required maxlength="180" placeholder="Например, организация мероприятия">
-            </label>
+          <div class="score-page active" id="score-events">
 
-            <label>
-              Описание <span class="optional">(необязательно)</span>
-              <textarea id="achievementDescription" rows="3" maxlength="1000" placeholder="Кратко опиши свой вклад"></textarea>
-            </label>
+            <form id="eventForm" class="form compact">
 
-            <label>
-              Баллы
-              <input id="achievementPoints" type="number" required min="0" max="100000" step="0.5" placeholder="0">
-            </label>
+              <label>
+                Название мероприятия
+                <input id="eventName" required maxlength="180" placeholder="Например, форум студенческих объединений">
+              </label>
 
-            <button class="primary wide" type="submit">
-              Добавить в портфолио <span>＋</span>
-            </button>
+              <label>
+                Уровень / категория
+                <select id="eventLevel" required>
+                  <option value="Большое">Большое мероприятие</option>
+                  <option value="Среднее">Среднее мероприятие</option>
+                  <option value="Малое">Малое мероприятие</option>
+                  <option value="Медиапроект">Медиапроект</option>
+                  <option value="Международный, Россия">Международный / Россия</option>
+                  <option value="Федеральный округ">Федеральный округ</option>
+                  <option value="Регион">Регион</option>
+                  <option value="Город (муниципальная организация)">Город</option>
+                </select>
+              </label>
 
-          </form>
+              <label>
+                Твоя роль
+                <select id="eventRole" required></select>
+              </label>
+
+              <div class="score-preview">
+                <small>Предварительное начисление</small>
+                <strong id="eventPreview">0 баллов</strong>
+                <p id="eventHint">Выбери категорию и роль.</p>
+              </div>
+
+              <button class="primary score-add" type="submit">
+                Добавить мероприятие ＋
+              </button>
+
+            </form>
+          </div>
+
+          <!-- СИСТЕМАТИЧЕСКАЯ ДЕЯТЕЛЬНОСТЬ -->
+
+          <div class="score-page" id="score-roles">
+
+            <form id="roleForm" class="form compact">
+
+              <label>
+                Должность
+                <select id="roleType" required>
+                  <option value="tutor">Тьютор / наставник первокурсников</option>
+                  <option value="leader">Староста группы / общежития</option>
+                  <option value="chair">Председатель студенческого объединения / студсовета</option>
+                  <option value="deputy">Заместитель председателя студенческого объединения / студсовета</option>
+                </select>
+              </label>
+
+              <label>
+                Название объединения / группы / организации
+                <input id="roleName" required maxlength="180" placeholder="Например, Объединённый совет обучающихся">
+              </label>
+
+              <div id="deputyWrap" class="hidden">
+                <label>
+                  Общее количество заместителей председателя
+                  <input id="deputies" type="number" min="1" step="1" value="1">
+                </label>
+              </div>
+
+              <div class="score-preview">
+                <small>Предварительное начисление</small>
+                <strong id="rolePreview">10 баллов</strong>
+                <p id="deputyPreview">Баллы за должность.</p>
+              </div>
+
+              <button class="primary score-add" type="submit">
+                Добавить должность ＋
+              </button>
+
+            </form>
+          </div>
+
+          <!-- МЕДИА -->
+
+          <div class="score-page" id="score-media">
+
+            <form id="mediaForm" class="form compact">
+
+              <label>
+                Вид деятельности
+                <select id="mediaType" required>
+                  <option value="social">Регулярное ведение аккаунтов студенческих сообществ</option>
+                  <option value="production">Создание теле-, радио-, видео- и аудиопрограмм</option>
+                </select>
+              </label>
+
+              <label>
+                Название сообщества / проекта
+                <input id="mediaName" required maxlength="180" placeholder="Например, Медиацентр ИЛТ">
+              </label>
+
+              <label>
+                Количество публикаций / материалов
+                <input id="mediaCount" type="number" min="0" step="1" required placeholder="Например, 18">
+              </label>
+
+              <div id="mediaAwardWrap" class="hidden">
+                <label>
+                  Дополнительное достижение
+                  <select id="mediaAward">
+                    <option value="0">Нет</option>
+                    <option value="12">Всероссийский конкурс — 1 место (+12)</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="score-preview">
+                <small>Предварительное начисление</small>
+                <strong id="mediaPreview">0 баллов</strong>
+                <p id="mediaHint">Начисление рассчитывается по количеству публикаций.</p>
+              </div>
+
+              <button class="primary score-add" type="submit">
+                Добавить медиа-достижение ＋
+              </button>
+
+            </form>
+          </div>
+
+          <!-- ПРЕМИИ И КОНКУРСЫ -->
+
+          <div class="score-page" id="score-awards">
+
+            <form id="awardForm" class="form compact">
+
+              <label>
+                Название конкурса / премии
+                <input id="awardName" required maxlength="180" placeholder="Например, Студент года">
+              </label>
+
+              <label>
+                Уровень конкурса
+                <select id="awardLevel" required>
+                  <option value="all">Всероссийский</option>
+                  <option value="regional">Региональный</option>
+                  <option value="university">Вузовский</option>
+                </select>
+              </label>
+
+              <label>
+                Результат
+                <select id="awardResult" required></select>
+              </label>
+
+              <div class="score-preview">
+                <small>Предварительное начисление</small>
+                <strong id="awardPreview">0 баллов</strong>
+                <p>Баллы рассчитываются по уровню конкурса и результату.</p>
+              </div>
+
+              <button class="primary score-add" type="submit">
+                Добавить премию ＋
+              </button>
+
+            </form>
+          </div>
 
           <p class="hint">
-            Баллы вводятся самостоятельно для ориентировочной оценки.
-            Записи не проходят модерацию и не являются официальным решением стипендиальной комиссии.
+            Баллы рассчитываются автоматически по таблицам исходной версии калькулятора.
+            Портал предназначен для самостоятельной оценки и не заменяет решение стипендиальной комиссии.
           </p>
+
+          <!-- СОВМЕСТИМОСТЬ СО СТАРОЙ ВЕРСИЕЙ APP.JS -->
+          <form id="achievementForm" class="hidden">
+            <select id="achievementCategory"><option>Мероприятия</option></select>
+            <input id="achievementTitle">
+            <textarea id="achievementDescription"></textarea>
+            <input id="achievementPoints" type="number" value="0">
+          </form>
+
         </section>
 
       </div>
@@ -251,8 +458,6 @@
 
           <span class="admin-badge">ADMIN</span>
         </div>
-
-        <!-- СТАТИСТИКА -->
 
         <div class="admin-stats">
 
@@ -273,8 +478,6 @@
 
         </div>
 
-        <!-- ПОИСК И ОБНОВЛЕНИЕ -->
-
         <div class="admin-toolbar">
 
           <div class="admin-search">
@@ -291,8 +494,6 @@
           </button>
 
         </div>
-
-        <!-- СПИСОК СТУДЕНТОВ -->
 
         <div class="admin-section-heading">
           <h3>Студенты ИЛТ</h3>
@@ -319,8 +520,6 @@
             </tbody>
           </table>
         </div>
-
-        <!-- ПРОСМОТР СТУДЕНТА -->
 
         <div id="adminStudentDetails" class="admin-details hidden">
 
@@ -383,7 +582,6 @@
       </p>
 
       <form id="changePasswordForm" class="form">
-
         <label>
           Новый пароль
           <input id="newPassword" type="password" minlength="8" required>
@@ -392,7 +590,6 @@
         <button class="primary wide">
           Сохранить пароль
         </button>
-
       </form>
     </div>
 
