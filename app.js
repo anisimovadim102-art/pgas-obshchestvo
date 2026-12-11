@@ -572,6 +572,8 @@
     const isAdmin = profile.role === "admin";
 
     $("adminPanel").classList.toggle("hidden", !isAdmin);
+    // Кнопка удаления аккаунта доступна только администратору
+$("deleteAccountBtn").classList.toggle("hidden", !isAdmin);
 
     await loadAchievements();
 
