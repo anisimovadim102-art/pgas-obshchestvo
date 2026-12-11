@@ -870,7 +870,7 @@ $("deleteAccountBtn").classList.toggle("hidden", !isAdmin);
       console.error("Ошибка загрузки студентов:", pErr);
       $("adminTable").innerHTML =
         '<tr><td colspan="6">Не удалось загрузить студентов.</td></tr>';
-      return;
+      return false;
     }
 
     const { data: achievements, error: aErr } = await client
@@ -882,7 +882,7 @@ $("deleteAccountBtn").classList.toggle("hidden", !isAdmin);
       console.error("Ошибка загрузки достижений:", aErr);
       $("adminTable").innerHTML =
         '<tr><td colspan="6">Не удалось загрузить достижения.</td></tr>';
-      return;
+      return false;
     }
 
     adminStudentsData = profiles || [];
@@ -899,6 +899,138 @@ $("deleteAccountBtn").classList.toggle("hidden", !isAdmin);
     $("adminPoints").textContent = formatPoints(totalPoints);
 
     renderAdminTable();
+    return true;
+  }
+
+  // ==========================================
+  // ЭКСПОРТ АДМИНИСТРАТИВНЫХ ДАННЫХ В EXCEL
+  // ==========================================
+
+  async function exportAdminExcel() {
+    if (currentProfile?.role !== "admin") {
+      alert("Экспорт доступен только администратору.");
+      return;
+    }
+
+    const button = $("adminExportExcel");
+    button.disabled = true;
+    button.textContent = "Формируем файл…";
+
+    try {
+      if (!window.XLSX) {
+        throw new Error("Не загрузилась библиотека Excel. Обнови страницу и попробуй ещё раз.");
+      }
+
+      // Перед экспортом получаем актуальные данные из Supabase.
+      const loaded = await loadAdmin();
+      if (!loaded) {
+        throw new Error("Не удалось обновить данные. Excel не сформирован.");
+      }
+
+      const students = adminStudentsData;
+      const achievements = adminAchievementsData;
+
+      const studentById = new Map(
+        students.map(student => [student.id, student])
+      );
+
+      const totals = new Map();
+
+      achievements.forEach(item => {
+        const current = totals.get(item.user_id) || { count: 0, points: 0 };
+        current.count += 1;
+        current.points += Number(item.points || 0);
+        totals.set(item.user_id, current);
+      });
+
+      // Лист 1: сводная информация по студентам.
+      const studentRows = [
+        ["ФИО", "Группа", "Курс", "Количество достижений", "Сумма баллов"]
+      ];
+
+      students.forEach(student => {
+        const total = totals.get(student.id) || { count: 0, points: 0 };
+
+        studentRows.push([
+          student.full_name || "",
+          student.group_name || "",
+          student.course ?? "",
+          total.count,
+          total.points
+        ]);
+      });
+
+      // Лист 2: полный перечень достижений.
+      const achievementRows = [
+        ["ФИО студента", "Категория", "Название достижения", "Описание", "Баллы", "Дата добавления"]
+      ];
+
+      achievements.forEach(item => {
+        const student = studentById.get(item.user_id);
+
+        let date = "";
+        if (item.created_at) {
+          const parsedDate = new Date(item.created_at);
+          date = Number.isNaN(parsedDate.getTime())
+            ? String(item.created_at)
+            : parsedDate.toLocaleString("ru-RU");
+        }
+
+        achievementRows.push([
+          student?.full_name || "Профиль не найден",
+          item.category || "",
+          item.title || "",
+          item.description || "",
+          Number(item.points || 0),
+          date
+        ]);
+      });
+
+      const workbook = window.XLSX.utils.book_new();
+
+      const studentsSheet = window.XLSX.utils.aoa_to_sheet(studentRows);
+      studentsSheet["!cols"] = [
+        { wch: 32 },
+        { wch: 16 },
+        { wch: 10 },
+        { wch: 23 },
+        { wch: 17 }
+      ];
+      studentsSheet["!autofilter"] = {
+        ref: `A1:E${Math.max(1, studentRows.length)}`
+      };
+
+      const achievementsSheet = window.XLSX.utils.aoa_to_sheet(achievementRows);
+      achievementsSheet["!cols"] = [
+        { wch: 32 },
+        { wch: 30 },
+        { wch: 42 },
+        { wch: 65 },
+        { wch: 12 },
+        { wch: 22 }
+      ];
+      achievementsSheet["!autofilter"] = {
+        ref: `A1:F${Math.max(1, achievementRows.length)}`
+      };
+
+      window.XLSX.utils.book_append_sheet(workbook, studentsSheet, "Студенты");
+      window.XLSX.utils.book_append_sheet(workbook, achievementsSheet, "Достижения");
+
+      const now = new Date();
+      const stamp = [
+        now.getFullYear(),
+        String(now.getMonth() + 1).padStart(2, "0"),
+        String(now.getDate()).padStart(2, "0")
+      ].join("-");
+
+      window.XLSX.writeFile(workbook, `PGAS_Obshchestvo_${stamp}.xlsx`);
+    } catch (error) {
+      console.error("Ошибка экспорта Excel:", error);
+      alert(error.message || "Не удалось сформировать Excel-файл.");
+    } finally {
+      button.disabled = false;
+      button.textContent = "↓ Скачать Excel";
+    }
   }
 
   function renderAdminTable() {
@@ -1145,6 +1277,8 @@ if (error || data?.error) {
     $("adminRefresh").disabled = false;
     $("adminRefresh").textContent = "↻ Обновить данные";
   });
+
+  $("adminExportExcel").addEventListener("click", exportAdminExcel);
 
   $("adminCloseDetails").addEventListener("click", () => {
     $("adminStudentDetails").classList.add("hidden");
