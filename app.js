@@ -217,6 +217,23 @@
     });
   });
 
+  // Внутренние вкладки систематической деятельности
+  document.querySelectorAll("[data-score-subtab]").forEach(button => {
+    button.addEventListener("click", () => {
+      const tab = button.dataset.scoreSubtab;
+
+      document.querySelectorAll("[data-score-subtab]").forEach(b => {
+        const active = b === button;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", String(active));
+      });
+
+      document.querySelectorAll(".score-subpage").forEach(page => {
+        page.classList.toggle("active", page.id === `score-${tab}`);
+      });
+    });
+  });
+
   // ==========================================
   // РАСЧЁТ МЕРОПРИЯТИЙ
   // ==========================================
@@ -571,9 +588,6 @@
 
     const isAdmin = profile.role === "admin";
 
-    $("adminPanel").classList.toggle("hidden", !isAdmin);
-    // Кнопка удаления аккаунта доступна только администратору
-$("deleteAccountBtn").classList.toggle("hidden", !isAdmin);
     // Навигация администратора доступна только аккаунтам с ролью admin.
     $("dashboardNav").classList.toggle("hidden", !isAdmin);
     $("adminNavTab").classList.toggle("hidden", !isAdmin);
