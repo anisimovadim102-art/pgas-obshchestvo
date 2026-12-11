@@ -283,6 +283,17 @@
         </div>
       </div>
 
+      <!-- НАВИГАЦИЯ ЛИЧНОГО КАБИНЕТА -->
+      <nav id="dashboardNav" class="dashboard-nav hidden" aria-label="Разделы личного кабинета">
+        <button type="button" class="dashboard-tab active" data-dashboard-tab="student" aria-selected="true">
+          Мой кабинет
+        </button>
+        <button type="button" id="adminNavTab" class="dashboard-tab" data-dashboard-tab="admin" aria-selected="false">
+          Панель администратора <span class="nav-admin-mark">ADMIN</span>
+        </button>
+      </nav>
+
+      <section id="studentDashboard" class="dashboard-page">
       <div class="summary-grid">
 
         <article class="summary-card total-card">
@@ -335,7 +346,8 @@
 
           <div class="score-tabs">
             <button type="button" class="score-tab active" data-score-tab="events">Мероприятия</button>
-            <button type="button" class="score-tab" data-score-tab="systematic">Систематическая деятельность</button>
+            <button type="button" class="score-tab" data-score-tab="roles">Должности</button>
+            <button type="button" class="score-tab" data-score-tab="media">Медиа</button>
             <button type="button" class="score-tab" data-score-tab="awards">Премии</button>
           </div>
 
@@ -384,14 +396,7 @@
 
           <!-- СИСТЕМАТИЧЕСКАЯ ДЕЯТЕЛЬНОСТЬ -->
 
-          <div class="score-page" id="score-systematic">
-
-            <div class="score-subtabs">
-              <button type="button" class="score-subtab active" data-score-subtab="roles">Должность в сообществе</button>
-              <button type="button" class="score-subtab" data-score-subtab="media">Медиа</button>
-            </div>
-
-            <div class="score-subpage active" id="score-roles">
+          <div class="score-page" id="score-roles">
 
             <form id="roleForm" class="form compact">
 
@@ -432,7 +437,7 @@
 
           <!-- МЕДИА -->
 
-            <div class="score-subpage" id="score-media">
+          <div class="score-page" id="score-media">
 
             <form id="mediaForm" class="form compact">
 
@@ -475,8 +480,6 @@
               </button>
 
             </form>
-            </div>
-
           </div>
 
           <!-- ПРЕМИИ И КОНКУРСЫ -->
@@ -537,10 +540,11 @@
         </section>
 
       </div>
+      </section>
 
       <!-- АДМИНИСТРАТИВНАЯ ПАНЕЛЬ -->
 
-      <section id="adminPanel" class="panel admin-panel hidden">
+      <section id="adminPanel" class="dashboard-page panel admin-panel hidden">
 
         <div class="panel-head">
           <div>
