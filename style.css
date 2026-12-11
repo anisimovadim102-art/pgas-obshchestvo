@@ -633,20 +633,11 @@ h2 {
   transition: .2s ease;
 }
 
-.score-tab:hover {
+.score-tab:hover,
+.score-tab.active {
   border-color: rgba(131, 214, 154, .4);
   background: rgba(131, 214, 154, .1);
   color: var(--green-bright);
-}
-
-/* Активная вкладка — контрастная заливка в цветовой гамме портала.
-   !important перекрывает старое встроенное оформление в index.html. */
-.score-tab.active {
-  border-color: #a7efb5 !important;
-  background: linear-gradient(135deg, #a7efb5, #83d69a) !important;
-  color: #0b1b10 !important;
-  box-shadow: 0 5px 18px rgba(131, 214, 154, .2),
-              inset 0 0 0 1px rgba(255, 255, 255, .18);
 }
 
 .score-page {
@@ -1114,5 +1105,84 @@ tbody tr:last-child td {
   .admin-section-heading {
     align-items: flex-start;
     flex-direction: column;
+  }
+}
+
+
+/* Навигация между личным кабинетом и панелью администратора */
+.dashboard-nav {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0 24px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: rgba(5, 17, 10, .48);
+}
+
+.dashboard-tab {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 46px;
+  padding: 11px 16px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.dashboard-tab:hover {
+  color: var(--green-bright);
+  background: rgba(131, 214, 154, .07);
+}
+
+.dashboard-tab.active {
+  border-color: rgba(131, 214, 154, .32);
+  background: linear-gradient(135deg, var(--green-bright), #72c98b);
+  color: #0b1b10;
+  box-shadow: 0 6px 18px rgba(92, 190, 119, .13);
+}
+
+.nav-admin-mark {
+  padding: 4px 7px;
+  border: 1px solid rgba(131, 214, 154, .28);
+  border-radius: 6px;
+  background: rgba(131, 214, 154, .1);
+  color: var(--green-bright);
+  font-size: 8px;
+  letter-spacing: 1px;
+}
+
+.dashboard-tab.active .nav-admin-mark {
+  border-color: rgba(11, 27, 16, .18);
+  background: rgba(11, 27, 16, .09);
+  color: #173c23;
+}
+
+.dashboard-page {
+  animation: rise-in .22s ease both;
+}
+
+@media (max-width: 520px) {
+  .dashboard-nav {
+    gap: 5px;
+    margin: 4px 0 18px;
+  }
+
+  .dashboard-tab {
+    min-height: 43px;
+    padding: 9px 7px;
+    font-size: 10px;
+  }
+
+  .nav-admin-mark {
+    display: none;
   }
 }
