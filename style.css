@@ -1932,5 +1932,279 @@ tbody tr:last-child td {
         transition: none;
     }
 }
+/* =========================================
+   PGAS — ADMIN PANEL PREMIUM
+   ========================================= */
+
+/* Общая панель */
+
+.admin-panel {
+    position: relative;
+    overflow: hidden;
+}
+
+.admin-panel > * {
+    position: relative;
+    z-index: 1;
+}
+
+/* Статистика */
+
+.admin-stats {
+    gap: 16px;
+}
+
+.admin-stats > div {
+    position: relative;
+    overflow: hidden;
+
+    padding: 23px 24px;
+
+    background:
+        linear-gradient(
+            135deg,
+            rgba(26, 53, 39, 0.96),
+            rgba(16, 34, 25, 0.96)
+        );
+
+    border: 1px solid rgba(131, 214, 154, 0.15);
+    border-radius: 19px;
+
+    transition: 0.25s ease;
+}
+
+.admin-stats > div::after {
+    content: "";
+    position: absolute;
+    top: -45px;
+    right: -45px;
+
+    width: 120px;
+    height: 120px;
+
+    background: radial-gradient(
+        circle,
+        rgba(131, 214, 154, 0.13),
+        transparent 70%
+    );
+
+    pointer-events: none;
+}
+
+.admin-stats > div:hover {
+    transform: translateY(-4px);
+    border-color: rgba(131, 214, 154, 0.38);
+
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+}
+
+.admin-stats b {
+    position: relative;
+    z-index: 1;
+
+    display: block;
+    margin-bottom: 8px;
+
+    color: #a7efb5;
+    font-size: 30px;
+    font-weight: 850;
+    letter-spacing: -0.04em;
+}
+
+.admin-stats small {
+    position: relative;
+    z-index: 1;
+
+    color: rgba(220, 237, 224, 0.65);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+/* Поиск */
+
+.admin-search {
+    position: relative;
+
+    border-radius: 13px;
+    border: 1px solid rgba(131, 214, 154, 0.16);
+
+    background: rgba(9, 24, 16, 0.75);
+
+    transition: 0.25s ease;
+}
+
+.admin-search:focus-within {
+    border-color: rgba(131, 214, 154, 0.65);
+
+    box-shadow:
+        0 0 0 3px rgba(131, 214, 154, 0.08),
+        0 0 22px rgba(131, 214, 154, 0.06);
+}
+
+/* Заголовки разделов */
+
+.admin-section-heading {
+    color: #eaf5ec;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+
+/* Таблица */
+
+.table-wrap {
+    overflow-x: auto;
+
+    border: 1px solid rgba(131, 214, 154, 0.13);
+    border-radius: 18px;
+
+    background: rgba(12, 27, 19, 0.65);
+}
+
+table {
+    border-collapse: separate;
+    border-spacing: 0;
+    width: 100%;
+}
+
+th {
+    padding: 17px 18px;
+
+    color: rgba(167, 239, 181, 0.8);
+
+    background: rgba(131, 214, 154, 0.07);
+
+    font-size: 10px;
+    font-weight: 850;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+
+    border-bottom: 1px solid rgba(131, 214, 154, 0.15);
+}
+
+td {
+    padding: 16px 18px;
+
+    color: rgba(231, 242, 233, 0.85);
+
+    border-bottom: 1px solid rgba(131, 214, 154, 0.07);
+
+    font-size: 13px;
+}
+
+#adminTable tr {
+    transition: background 0.2s ease;
+}
+
+#adminTable tr:hover {
+    background: rgba(131, 214, 154, 0.055);
+}
+
+#adminTable tr:last-child td {
+    border-bottom: none;
+}
+
+/* Кнопка просмотра студента */
+
+.admin-table-button {
+    padding: 9px 15px;
+
+    border-radius: 10px;
+
+    background: rgba(131, 214, 154, 0.12);
+    border: 1px solid rgba(131, 214, 154, 0.24);
+
+    color: #a7efb5;
+
+    font-size: 12px;
+    font-weight: 800;
+
+    transition: 0.2s ease;
+}
+
+.admin-table-button:hover {
+    background: rgba(131, 214, 154, 0.23);
+    border-color: rgba(131, 214, 154, 0.5);
+
+    transform: translateY(-2px);
+}
+
+/* Карточка выбранного студента */
+
+.admin-details {
+    padding: 24px;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(24, 49, 37, 0.96),
+            rgba(13, 29, 21, 0.98)
+        );
+
+    border: 1px solid rgba(131, 214, 154, 0.17);
+    border-radius: 21px;
+
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.13);
+}
+
+.admin-details-head {
+    padding-bottom: 18px;
+    margin-bottom: 20px;
+
+    border-bottom: 1px solid rgba(131, 214, 154, 0.13);
+}
+
+.admin-detail-stats {
+    gap: 13px;
+}
+
+.admin-detail-stats > div {
+    padding: 17px;
+
+    background: rgba(131, 214, 154, 0.07);
+    border: 1px solid rgba(131, 214, 154, 0.13);
+    border-radius: 14px;
+}
+
+/* Экспорт */
+
+#adminExportExcel {
+    border-radius: 12px;
+
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.13);
+
+    transition: 0.2s ease;
+}
+
+#adminExportExcel:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 9px 25px rgba(131, 214, 154, 0.12);
+}
+
+/* Мобильная версия */
+
+@media (max-width: 650px) {
+    .admin-stats > div {
+        padding: 18px;
+    }
+
+    .admin-stats b {
+        font-size: 25px;
+    }
+
+    .admin-details {
+        padding: 17px;
+    }
+
+    th,
+    td {
+        padding: 13px 12px;
+    }
+
+    .admin-table-button {
+        padding: 8px 11px;
+    }
+}
 
 
