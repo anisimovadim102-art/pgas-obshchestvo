@@ -994,6 +994,66 @@ $("deleteAccountBtn").classList.toggle("hidden", !isAdmin);
     $("adminDetailPoints").textContent = formatPoints(total);
 
     const list = $("adminDetailList");
+    // ==========================================
+// УДАЛЕНИЕ АККАУНТА СТУДЕНТА
+// ==========================================
+
+const oldDeleteButton = $("adminDeleteStudentAccount");
+if (oldDeleteButton) oldDeleteButton.remove();
+
+const deleteAccountButton = document.createElement("button");
+
+deleteAccountButton.id = "adminDeleteStudentAccount";
+deleteAccountButton.className = "delete-btn";
+deleteAccountButton.type = "button";
+deleteAccountButton.textContent = "Удалить аккаунт студента";
+
+list.parentNode.insertBefore(deleteAccountButton, list);
+
+deleteAccountButton.addEventListener("click", async () => {
+  if (student.role === "admin") {
+    alert("Можно удалять только аккаунты студентов.");
+    return;
+  }
+
+  if (studentId === currentUser.id) {
+    alert("Нельзя удалить собственный аккаунт через эту функцию.");
+    return;
+  }
+
+  const confirmed = confirm(
+    `Удалить аккаунт студента ${student.full_name}?\n\nВсе его достижения также будут удалены. Это действие нельзя отменить.`
+  );
+
+  if (!confirmed) return;
+
+  deleteAccountButton.disabled = true;
+  deleteAccountButton.textContent = "Удаляем аккаунт…";
+
+  const { error } = await client.functions.invoke(
+    "pgas-delete-user",
+    {
+      body: {
+        userId: studentId
+      }
+    }
+  );
+
+  if (error) {
+    console.error(error);
+    alert("Не удалось удалить аккаунт.");
+
+    deleteAccountButton.disabled = false;
+    deleteAccountButton.textContent = "Удалить аккаунт студента";
+    return;
+  }
+
+  $("adminStudentDetails").classList.add("hidden");
+
+  await loadAdmin();
+
+  alert("Аккаунт студента успешно удалён.");
+});
 
     if (!items.length) {
       list.innerHTML =
