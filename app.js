@@ -147,7 +147,7 @@
       .map(b => b.toString(16).padStart(2, "0"))
       .join("");
 
-    return `pgas-${hex}@example.com`;
+    return pgas-${hex}@example.com;
   }
 
   function esc(value) {
@@ -179,7 +179,7 @@
   }
 
   function showScore(id, points) {
-    $(id).textContent = `${formatPoints(points)} баллов`;
+    $(id).textContent = ${formatPoints(points)} баллов;
   }
 
   // ==========================================
@@ -212,7 +212,7 @@
       });
 
       document.querySelectorAll(".score-page").forEach(page => {
-        page.classList.toggle("active", page.id === `score-${tab}`);
+        page.classList.toggle("active", page.id === score-${tab});
       });
     });
   });
@@ -567,7 +567,7 @@
       "студент";
 
     $("welcomeMeta").textContent =
-      `${profile.group_name || "Группа не указана"} · ${profile.course || "—"} курс`;
+      ${profile.group_name || "Группа не указана"} · ${profile.course || "—"} курс;
 
     const isAdmin = profile.role === "admin";
 
@@ -619,7 +619,7 @@
     $("achievementCount").textContent = items.length;
 
     $("recordCounter").textContent =
-      `${items.length} ${plural(items.length, "запись", "записи", "записей")}`;
+      ${items.length} ${plural(items.length, "запись", "записи", "записей")};
 
     const list = $("achievementList");
 
@@ -749,7 +749,7 @@
       : "Мероприятия";
 
     const description =
-      `Уровень: ${level}. Роль: ${role}.`;
+      Уровень: ${level}. Роль: ${role}.;
 
     await saveAchievement(
       category,
@@ -779,8 +779,8 @@
     };
 
     const description = type === "deputy"
-      ? `Организация: ${name}. Количество заместителей: ${$("deputies").value}.`
-      : `Организация: ${name}.`;
+      ? Организация: ${name}. Количество заместителей: ${$("deputies").value}.
+      : Организация: ${name}.;
 
     await saveAchievement(
       "Систематическая деятельность · Должности",
@@ -809,11 +809,11 @@
     }
 
     const title = type === "social"
-      ? `Ведение аккаунтов: ${name}`
-      : `Создание медиапродукции: ${name}`;
+      ? Ведение аккаунтов: ${name}
+      : Создание медиапродукции: ${name};
 
     let description =
-      `Количество публикаций / материалов: ${count}.`;
+      Количество публикаций / материалов: ${count}.;
 
     if (type === "production" && Number($("mediaAward").value) > 0) {
       description += " Дополнительно: всероссийский конкурс, 1 место (+12 баллов).";
@@ -847,7 +847,7 @@
     };
 
     const description =
-      `Уровень: ${levelNames[level]}. Результат: ${result}.`;
+      Уровень: ${levelNames[level]}. Результат: ${result}.;
 
     await saveAchievement(
       "Премии и конкурсы",
@@ -1003,7 +1003,7 @@
         { wch: 17 }
       ];
       studentsSheet["!autofilter"] = {
-        ref: `A1:E${Math.max(1, studentRows.length)}`
+        ref: A1:E${Math.max(1, studentRows.length)}
       };
 
       const achievementsSheet = window.XLSX.utils.aoa_to_sheet(achievementRows);
@@ -1016,7 +1016,7 @@
         { wch: 22 }
       ];
       achievementsSheet["!autofilter"] = {
-        ref: `A1:F${Math.max(1, achievementRows.length)}`
+        ref: A1:F${Math.max(1, achievementRows.length)}
       };
 
       window.XLSX.utils.book_append_sheet(workbook, studentsSheet, "Студенты");
@@ -1029,7 +1029,7 @@
         String(now.getDate()).padStart(2, "0")
       ].join("-");
 
-      window.XLSX.writeFile(workbook, `PGAS_Obshchestvo_${stamp}.xlsx`);
+      window.XLSX.writeFile(workbook, PGAS_Obshchestvo_${stamp}.xlsx);
     } catch (error) {
       console.error("Ошибка экспорта Excel:", error);
       alert(error.message || "Не удалось сформировать Excel-файл.");
@@ -1050,7 +1050,7 @@
     });
 
     $("adminStudentCount").textContent =
-      `${filtered.length} ${plural(filtered.length, "студент", "студента", "студентов")}`;
+      ${filtered.length} ${plural(filtered.length, "студент", "студента", "студентов")};
 
     const sums = {};
 
@@ -1126,7 +1126,7 @@
     $("adminDetailName").textContent = student.full_name;
 
     $("adminDetailMeta").textContent =
-      `${student.group_name} · ${student.course} курс`;
+      ${student.group_name} · ${student.course} курс;
 
     $("adminDetailCount").textContent = items.length;
     $("adminDetailPoints").textContent = formatPoints(total);
@@ -1160,7 +1160,7 @@ deleteAccountButton.addEventListener("click", async () => {
   }
 
   const confirmed = confirm(
-    `Удалить аккаунт студента ${student.full_name}?\n\nВсе его достижения также будут удалены. Это действие нельзя отменить.`
+    Удалить аккаунт студента ${student.full_name}?\n\nВсе его достижения также будут удалены. Это действие нельзя отменить.
   );
 
   if (!confirmed) return;
