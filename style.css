@@ -633,11 +633,20 @@ h2 {
   transition: .2s ease;
 }
 
-.score-tab:hover,
-.score-tab.active {
+.score-tab:hover {
   border-color: rgba(131, 214, 154, .4);
   background: rgba(131, 214, 154, .1);
   color: var(--green-bright);
+}
+
+/* Активная вкладка — контрастная заливка в цветовой гамме портала.
+   !important перекрывает старое встроенное оформление в index.html. */
+.score-tab.active {
+  border-color: #a7efb5 !important;
+  background: linear-gradient(135deg, #a7efb5, #83d69a) !important;
+  color: #0b1b10 !important;
+  box-shadow: 0 5px 18px rgba(131, 214, 154, .2),
+              inset 0 0 0 1px rgba(255, 255, 255, .18);
 }
 
 .score-page {
