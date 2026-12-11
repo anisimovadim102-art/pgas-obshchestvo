@@ -571,9 +571,15 @@
 
     const isAdmin = profile.role === "admin";
 
-    $("adminPanel").classList.toggle("hidden", !isAdmin);
-    // Кнопка удаления аккаунта доступна только администратору
-$("deleteAccountBtn").classList.toggle("hidden", !isAdmin);
+    // Навигация администратора доступна только аккаунтам с ролью admin.
+    $("dashboardNav").classList.toggle("hidden", !isAdmin);
+    $("adminNavTab").classList.toggle("hidden", !isAdmin);
+    $("adminPanel").classList.add("hidden");
+    $("studentDashboard").classList.remove("hidden");
+    setDashboardTab("student");
+
+    // Кнопка удаления аккаунта доступна только администратору.
+    $("deleteAccountBtn").classList.toggle("hidden", !isAdmin);
 
     await loadAchievements();
 
@@ -1265,6 +1271,31 @@ if (error || data?.error) {
       block: "start"
     });
   }
+
+  // ==========================================
+  // ПЕРЕКЛЮЧЕНИЕ РАЗДЕЛОВ ЛИЧНОГО КАБИНЕТА
+  // ==========================================
+
+  function setDashboardTab(tabName) {
+    const showAdmin = tabName === "admin" && currentProfile?.role === "admin";
+
+    $("studentDashboard").classList.toggle("hidden", showAdmin);
+    $("adminPanel").classList.toggle("hidden", !showAdmin);
+
+    document.querySelectorAll("[data-dashboard-tab]").forEach(button => {
+      const active = button.dataset.dashboardTab === (showAdmin ? "admin" : "student");
+      button.classList.toggle("active", active);
+      button.setAttribute("aria-selected", String(active));
+    });
+
+    $("dashboardNav").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  document.querySelectorAll("[data-dashboard-tab]").forEach(button => {
+    button.addEventListener("click", () => {
+      setDashboardTab(button.dataset.dashboardTab);
+    });
+  });
 
   $("adminSearch").addEventListener("input", renderAdminTable);
 
