@@ -1308,3 +1308,30 @@ tbody tr:last-child td {
     border-radius: 11px !important;
   }
 }
+
+
+/* ФИНАЛЬНОЕ ПЕРЕОПРЕДЕЛЕНИЕ АКТИВНЫХ ВКЛАДОК «ДОБАВИТЬ ДОСТИЖЕНИЕ» */
+.score-tabs > .score-tab {
+  background: #183b29 !important;
+  color: #c3ddc8 !important;
+  border: 1px solid rgba(131, 214, 154, .34) !important;
+}
+
+.score-tabs > .score-tab:hover {
+  background: #245438 !important;
+  color: #e2ffe7 !important;
+  border-color: #83d69a !important;
+}
+
+.score-tabs > .score-tab.active,
+.score-tabs > .score-tab.active:hover,
+.score-tabs > .score-tab[aria-selected="true"] {
+  background: #9be6a8 !important;
+  background-image: linear-gradient(135deg, #b8f2bf 0%, #91dfa0 55%, #78ce8d 100%) !important;
+  color: #102719 !important;
+  -webkit-text-fill-color: #102719 !important;
+  border: 1px solid #b8f2bf !important;
+  box-shadow: 0 5px 18px rgba(111, 211, 135, .24) !important;
+  opacity: 1 !important;
+  filter: none !important;
+}
