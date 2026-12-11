@@ -283,6 +283,17 @@
         </div>
       </div>
 
+      <!-- НАВИГАЦИЯ ЛИЧНОГО КАБИНЕТА -->
+      <nav id="dashboardNav" class="dashboard-nav hidden" aria-label="Разделы личного кабинета">
+        <button type="button" class="dashboard-tab active" data-dashboard-tab="student" aria-selected="true">
+          Мой кабинет
+        </button>
+        <button type="button" id="adminNavTab" class="dashboard-tab" data-dashboard-tab="admin" aria-selected="false">
+          Панель администратора <span class="nav-admin-mark">ADMIN</span>
+        </button>
+      </nav>
+
+      <section id="studentDashboard" class="dashboard-page">
       <div class="summary-grid">
 
         <article class="summary-card total-card">
@@ -529,10 +540,11 @@
         </section>
 
       </div>
+      </section>
 
       <!-- АДМИНИСТРАТИВНАЯ ПАНЕЛЬ -->
 
-      <section id="adminPanel" class="panel admin-panel hidden">
+      <section id="adminPanel" class="dashboard-page panel admin-panel hidden">
 
         <div class="panel-head">
           <div>
