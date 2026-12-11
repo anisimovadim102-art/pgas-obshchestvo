@@ -1415,4 +1415,300 @@ tbody tr:last-child td {
     border-radius: 12px;
   }
 }
+/* =========================================================
+   PGAS · ОБЩЕСТВО — ОБНОВЛЕНИЕ КАРТОЧЕК И ПОРТФОЛИО
+   Добавить в самый конец style.css.
+   JavaScript и Supabase не затрагиваются.
+   ========================================================= */
+
+/* Главная карточка с суммой баллов */
+.total-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid rgba(151, 226, 166, 0.24);
+  background:
+    radial-gradient(circle at 88% 12%, rgba(131, 214, 154, 0.22), transparent 34%),
+    linear-gradient(135deg, #1a3b29 0%, #12291d 52%, #0e2118 100%);
+  box-shadow:
+    0 18px 48px rgba(0, 0, 0, 0.22),
+    inset 0 1px 0 rgba(220, 255, 225, 0.08);
+}
+
+.total-card::before,
+.total-card::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 50%;
+}
+
+.total-card::before {
+  width: 230px;
+  height: 230px;
+  right: -78px;
+  top: -118px;
+  background: rgba(139, 232, 157, 0.12);
+  filter: blur(2px);
+}
+
+.total-card::after {
+  width: 150px;
+  height: 150px;
+  right: 70px;
+  bottom: -112px;
+  border: 1px solid rgba(170, 239, 181, 0.14);
+  box-shadow:
+    0 0 0 22px rgba(170, 239, 181, 0.025),
+    0 0 0 44px rgba(170, 239, 181, 0.02);
+}
+
+.total-card #totalPoints {
+  display: inline-block;
+  position: relative;
+  z-index: 1;
+  color: #c4f5c9;
+  font-size: clamp(2.6rem, 6vw, 4.5rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.065em;
+  text-shadow: 0 5px 24px rgba(123, 221, 143, 0.16);
+  font-variant-numeric: tabular-nums;
+  animation: pgasPointsIn 650ms cubic-bezier(.2, .8, .2, 1) both;
+}
+
+.total-card,
+.total-card * {
+  transition:
+    border-color 220ms ease,
+    box-shadow 220ms ease,
+    transform 220ms ease;
+}
+
+/* Карточки сводной статистики */
+.summary-card {
+  transition:
+    transform 220ms ease,
+    border-color 220ms ease,
+    background 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.summary-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(131, 214, 154, 0.3);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.18);
+}
+
+/* Карточки достижений */
+.achievement {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  overflow: hidden;
+  border: 1px solid rgba(150, 203, 160, 0.13);
+  border-radius: 20px;
+  background:
+    linear-gradient(135deg, rgba(27, 54, 38, 0.96), rgba(17, 37, 26, 0.96));
+  box-shadow: 0 9px 24px rgba(0, 0, 0, 0.12);
+  animation: pgasAchievementIn 420ms ease both;
+  transition:
+    transform 220ms ease,
+    border-color 220ms ease,
+    box-shadow 220ms ease,
+    background 220ms ease;
+}
+
+.achievement::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 16px;
+  bottom: 16px;
+  width: 3px;
+  border-radius: 0 5px 5px 0;
+  background: linear-gradient(180deg, #a9edb4, #4f9d68);
+  opacity: 0.9;
+}
+
+.achievement:hover {
+  transform: translateY(-3px);
+  border-color: rgba(145, 224, 160, 0.32);
+  background:
+    linear-gradient(135deg, rgba(31, 64, 44, 0.98), rgba(18, 42, 29, 0.98));
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.2);
+}
+
+.achievement > div:first-child {
+  min-width: 0;
+  flex: 1 1 auto;
+  padding-left: 5px;
+}
+
+.achievement .category {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  margin-bottom: 10px;
+  padding: 6px 11px;
+  border: 1px solid rgba(143, 220, 157, 0.2);
+  border-radius: 999px;
+  background: rgba(111, 190, 129, 0.1);
+  color: #a9e8b3;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
+}
+
+.achievement h3 {
+  margin: 0 0 8px;
+  color: #f0f7f0;
+  font-size: clamp(15px, 2vw, 18px);
+  font-weight: 750;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.achievement p {
+  margin: 0;
+  color: #aabdaf;
+  font-size: 13px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.achievement .points {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 84px;
+  padding: 10px 13px;
+  border: 1px solid rgba(153, 235, 166, 0.28);
+  border-radius: 13px;
+  background: linear-gradient(135deg, rgba(142, 224, 155, 0.19), rgba(83, 158, 103, 0.12));
+  color: #baf2c2;
+  font-size: 14px;
+  font-weight: 850;
+  line-height: 1.2;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 1px 0 rgba(235, 255, 237, 0.07);
+}
+
+/* Кнопка удаления — менее резкая и визуально спокойная */
+.achievement .delete-btn {
+  margin-top: 15px;
+  border-radius: 10px;
+  transition:
+    transform 180ms ease,
+    background 180ms ease,
+    border-color 180ms ease,
+    opacity 180ms ease;
+}
+
+.achievement .delete-btn:hover {
+  transform: translateY(-1px);
+}
+
+/* Пустое портфолио */
+.achievement-list .empty,
+#adminDetailList .empty {
+  padding: 28px 22px;
+  border: 1px dashed rgba(143, 205, 154, 0.24);
+  border-radius: 18px;
+  background: rgba(20, 43, 29, 0.48);
+  color: #a9bdae;
+  text-align: center;
+  line-height: 1.6;
+}
+
+/* Плавное появление после загрузки */
+@keyframes pgasAchievementIn {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pgasPointsIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* На телефоне баллы переходят под текст, если места мало */
+@media (max-width: 600px) {
+  .achievement {
+    gap: 12px;
+    padding: 16px !important;
+    border-radius: 16px;
+  }
+
+  .achievement .points {
+    min-width: 0;
+    padding: 8px 10px;
+    border-radius: 11px;
+    font-size: 12px;
+  }
+
+  .achievement .category {
+    font-size: 9px;
+    letter-spacing: 0.045em;
+  }
+
+  .achievement p {
+    font-size: 12px;
+  }
+
+  .total-card #totalPoints {
+    font-size: clamp(2.4rem, 12vw, 3.5rem);
+  }
+}
+
+@media (max-width: 420px) {
+  .achievement {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .achievement .points {
+    align-self: flex-start;
+  }
+}
+
+/* Учитываем системную настройку уменьшения анимации */
+@media (prefers-reduced-motion: reduce) {
+  .achievement,
+  .total-card #totalPoints {
+    animation: none !important;
+  }
+
+  .achievement,
+  .summary-card,
+  .achievement .delete-btn {
+    transition: none !important;
+  }
+
+  .achievement:hover,
+  .summary-card:hover {
+    transform: none;
+  }
+}
+
 
