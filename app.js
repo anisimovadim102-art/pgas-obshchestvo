@@ -1030,24 +1030,35 @@ deleteAccountButton.addEventListener("click", async () => {
   deleteAccountButton.disabled = true;
   deleteAccountButton.textContent = "Удаляем аккаунт…";
 
-  const { error } = await client.functions.invoke(
-    "pgas-delete-user",
-    {
-      body: {
-        userId: studentId
-      }
+ const { data, error } = await client.functions.invoke(
+  "pgas-delete-user",
+  {
+    body: {
+      userId: studentId
     }
-  );
+  }
+);
 
-  if (error) {
-    console.error(error);
-    alert("Не удалось удалить аккаунт.");
+if (error || data?.error) {
+  console.error("Ошибка удаления аккаунта:", error || data);
 
-    deleteAccountButton.disabled = false;
-    deleteAccountButton.textContent = "Удалить аккаунт студента";
-    return;
+  let errorMessage = data?.error || error?.message || "Неизвестная ошибка";
+
+  if (error?.context instanceof Response) {
+    try {
+      const responseData = await error.context.json();
+      errorMessage = responseData.error || responseData.message || errorMessage;
+    } catch (e) {
+      console.error("Не удалось прочитать ответ сервера:", e);
+    }
   }
 
+  alert("Не удалось удалить аккаунт:\n" + errorMessage);
+
+  deleteAccountButton.disabled = false;
+  deleteAccountButton.textContent = "Удалить аккаунт студента";
+  return;
+}
   $("adminStudentDetails").classList.add("hidden");
 
   await loadAdmin();
