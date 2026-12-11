@@ -1335,3 +1335,84 @@ tbody tr:last-child td {
   opacity: 1 !important;
   filter: none !important;
 }
+/* =========================================================
+   FOREST DIGITAL — ВЫПАДАЮЩИЕ СПИСКИ В ФОРМАХ ДОСТИЖЕНИЙ
+   Добавить в самый конец style.css
+   ========================================================= */
+
+/* Поля выбора: уровень мероприятия, роль, тип медиа, конкурс и т.д. */
+.form select {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  min-height: 48px;
+  padding: 13px 46px 13px 16px;
+  border: 1px solid rgba(131, 214, 154, .28);
+  border-radius: 14px;
+  background-color: #10251a;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a7efb5' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  color: #edf5ee;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    border-color .2s ease,
+    background-color .2s ease,
+    box-shadow .2s ease,
+    transform .2s ease;
+}
+
+.form select:hover {
+  border-color: rgba(131, 214, 154, .58);
+  background-color: #173324;
+}
+
+.form select:focus {
+  border-color: #83d69a;
+  background-color: #142d1e;
+  box-shadow: 0 0 0 3px rgba(131, 214, 154, .13),
+              0 8px 22px rgba(0, 0, 0, .14);
+  outline: none;
+}
+
+.form select:active {
+  border-color: #a7efb5;
+}
+
+/* Пункты раскрывающегося списка */
+.form select option {
+  background: #172c22;
+  color: #edf5ee;
+  font-weight: 600;
+}
+
+.form select option:checked {
+  background: #83d69a;
+  color: #0b1b10;
+}
+
+/* Неактивные/заблокированные списки */
+.form select:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+  border-color: rgba(190, 224, 199, .12);
+}
+
+/* Убираем системную стрелку в старых браузерах и сохраняем читаемость */
+.form select::-ms-expand {
+  display: none;
+}
+
+/* На телефонах делаем элементы чуть удобнее для нажатия */
+@media (max-width: 600px) {
+  .form select {
+    min-height: 49px;
+    padding-left: 14px;
+    padding-right: 42px;
+    border-radius: 12px;
+  }
+}
+
